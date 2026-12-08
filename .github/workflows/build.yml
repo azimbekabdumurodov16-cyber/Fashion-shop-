@@ -24,13 +24,18 @@ jobs:
       - name: Extract project
         run: |
           unzip -q kiyim_dokon_android_project-1.zip -d extracted
-          PROJECT_DIR=$(find extracted -name settings.gradle -o -name settings.gradle.kts | head -n 1 | xargs dirname)
+          PROJECT_DIR=$(find extracted \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1 | xargs dirname)
           echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+
+      - name: Fix Java target
+        run: |
+          sed -i 's/VERSION_1_8/VERSION_17/g' "$PROJECT_DIR/app/build.gradle"
+          sed -i 's/VERSION_1_8/VERSION_17/g' "$PROJECT_DIR/app/build.gradle.kts" 2>/dev/null || true
 
       - name: Build APK
         run: gradle -p "$PROJECT_DIR" assembleDebug --no-daemon
