@@ -32,10 +32,12 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      
       - name: Fix Java target
         run: |
-          sed -i 's/VERSION_1_8/VERSION_17/g' "$PROJECT_DIR/app/build.gradle"
-          sed -i 's/VERSION_1_8/VERSION_17/g' "$PROJECT_DIR/app/build.gradle.kts" 2>/dev/null || true
+          sed -i 's/jvmTarget = "17"/jvmTarget = "1.8"/g' "$PROJECT_DIR/app/build.gradle"
+          sed -i "s/jvmTarget = '17'/jvmTarget = '1.8'/g" "$PROJECT_DIR/app/build.gradle"
+          
 
       - name: Build APK
         run: gradle -p "$PROJECT_DIR" assembleDebug --no-daemon
