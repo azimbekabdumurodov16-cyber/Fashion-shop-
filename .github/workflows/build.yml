@@ -3,16 +3,12 @@ name: Build Fashion Shop APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'kiyim_dokon_android_project-1.zip'
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Download project
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -32,20 +28,21 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      
-      
-      - name: Align JVM targets
+      - name: Force Java 17
         run: |
-          find "$PROJECT_DIR" -type f \( -name "*.gradle" -o -name "*.gradle.kts" \) -exec sed -i \
-            -e 's/VERSION_1_8/VERSION_17/g' \
-            -e 's/JVM_1_8/JVM_17/g' \
-            -e 's/"1\.8"/"17"/g' \
-            -e "s/'1\.8'/'17'/g" {} +
-            
-          
+          cat > /tmp/force-java17.gradle <<'EOF'
+          gradle.projectsEvaluated {
+            allprojects {
+              tasks.withType(org.gradle.api.tasks.compile.JavaCompile).all {
+                sourceCompatibility = '17'
+                targetCompatibility = '17'
+              }
+            }
+          }
+          EOF
 
       - name: Build APK
-        run: gradle -p "$PROJECT_DIR" assembleDebug --no-daemon
+        run: gradle -p "$PROJECT_DIR" --init-script /tmp/force-java17.gradle assembleDebug --no-daemon
 
       - name: Save APK
         uses: actions/upload-artifact@v4
